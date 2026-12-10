@@ -30,11 +30,7 @@ class JournalViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             val location = locationProvider.currentLocation()
             val weather = location?.let {
-                try {
-                    weatherService.currentWeather(it.latitude, it.longitude)
-                } catch (e: Exception) {
-                    null
-                }
+                weatherService.currentWeather(it.latitude, it.longitude)
             }
             journalDao.insert(
                 JournalEntry(
