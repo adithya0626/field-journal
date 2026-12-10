@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,6 +29,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import uk.ac.chester.fieldjournal.data.JournalEntry
+import uk.ac.chester.fieldjournal.ui.components.EntryMap
 import uk.ac.chester.fieldjournal.ui.components.formatEntryDate
 import uk.ac.chester.fieldjournal.ui.components.formatWeather
 import uk.ac.chester.fieldjournal.ui.theme.FieldJournalTheme
@@ -112,6 +114,16 @@ fun EntryDetailContent(
                 value = formatLocation(entry.latitude, entry.longitude)
                     ?: "Not recorded"
             )
+            if (entry.latitude != null && entry.longitude != null) {
+                EntryMap(
+                    latitude = entry.latitude,
+                    longitude = entry.longitude,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(220.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                )
+            }
         }
     }
 }
