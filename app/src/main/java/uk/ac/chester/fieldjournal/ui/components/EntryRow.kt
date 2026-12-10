@@ -22,11 +22,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import uk.ac.chester.fieldjournal.data.JournalEntry
+import uk.ac.chester.fieldjournal.data.weatherDescription
 import uk.ac.chester.fieldjournal.ui.theme.FieldJournalTheme
 import java.io.File
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import kotlin.math.roundToInt
 
 @Composable
 fun EntryRow(
@@ -63,6 +65,13 @@ fun EntryRow(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            formatWeather(entry.temperatureCelsius, entry.weatherCode)?.let { weather ->
+                Text(
+                    text = weather,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }
@@ -74,6 +83,11 @@ fun formatEntryDate(millis: Long): String {
         .format(formatter)
 }
 
+fun formatWeather(temperatureCelsius: Double?, weatherCode: Int?): String? {
+    if (temperatureCelsius == null || weatherCode == null) return null
+    return "${temperatureCelsius.roundToInt()}°C, ${weatherDescription(weatherCode)}"
+}
+
 @Preview(showBackground = true)
 @Composable
 fun EntryRowPreview() {
@@ -83,7 +97,9 @@ fun EntryRowPreview() {
                 id = 1,
                 photoPath = "",
                 note = "Morning walk by the canal",
-                createdAt = 1796900000000
+                createdAt = 1796900000000,
+                temperatureCelsius = 10.2,
+                weatherCode = 53
             ),
             onClick = {}
         )
