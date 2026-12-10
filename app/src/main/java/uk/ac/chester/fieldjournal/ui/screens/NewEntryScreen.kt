@@ -1,5 +1,7 @@
 package uk.ac.chester.fieldjournal.ui.screens
 
+import android.content.ActivityNotFoundException
+import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -39,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -60,6 +63,11 @@ fun NewEntryScreen(
     var pendingPhotoPath by rememberSaveable { mutableStateOf<String?>(null) }
     var note by rememberSaveable { mutableStateOf("") }
     var locationDenied by rememberSaveable { mutableStateOf(false) }
+    var cameraAvailable by rememberSaveable {
+        mutableStateOf(
+            context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
+        )
+    }
 
     val takePicture = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicture()
@@ -89,11 +97,18 @@ fun NewEntryScreen(
         photoPath = photoPath,
         note = note,
         locationDenied = locationDenied,
+        cameraAvailable = cameraAvailable,
         onNoteChanged = { note = it },
         onTakePhoto = {
             val file = photoStore.createPhotoFile()
             pendingPhotoPath = file.absolutePath
-            takePicture.launch(photoStore.uriFor(file))
+            try {
+                takePicture.launch(photoStore.uriFor(file))
+            } catch (e: ActivityNotFoundException) {
+                photoStore.delete(file.absolutePath)
+                pendingPhotoPath = null
+                cameraAvailable = false
+            }
         },
         onSave = { photoPath?.let { onSave(it, note.trim()) } },
         onCancel = discard,
@@ -107,6 +122,7 @@ fun NewEntryContent(
     photoPath: String?,
     note: String,
     locationDenied: Boolean,
+    cameraAvailable: Boolean,
     onNoteChanged: (String) -> Unit,
     onTakePhoto: () -> Unit,
     onSave: () -> Unit,
@@ -145,13 +161,23 @@ fun NewEntryContent(
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                     contentAlignment = Alignment.Center
                 ) {
-                    Button(onClick = onTakePhoto) {
-                        Icon(
-                            imageVector = Icons.Default.PhotoCamera,
-                            contentDescription = null
+                    if (cameraAvailable) {
+                        Button(onClick = onTakePhoto) {
+                            Icon(
+                                imageVector = Icons.Default.PhotoCamera,
+                                contentDescription = null
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Take photo")
+                        }
+                    } else {
+                        Text(
+                            text = "No camera is available on this device, so a photo cannot be taken.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(24.dp)
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Take photo")
                     }
                 }
             } else {
@@ -202,6 +228,7 @@ fun NewEntryContentPreview() {
             photoPath = null,
             note = "",
             locationDenied = false,
+            cameraAvailable = true,
             onNoteChanged = {},
             onTakePhoto = {},
             onSave = {},
@@ -218,6 +245,7 @@ fun NewEntryContentWithPhotoPreview() {
             photoPath = "",
             note = "Morning walk by the canal",
             locationDenied = false,
+            cameraAvailable = true,
             onNoteChanged = {},
             onTakePhoto = {},
             onSave = {},
@@ -234,6 +262,24 @@ fun NewEntryContentLocationDeniedPreview() {
             photoPath = null,
             note = "",
             locationDenied = true,
+            cameraAvailable = true,
+            onNoteChanged = {},
+            onTakePhoto = {},
+            onSave = {},
+            onCancel = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun NewEntryContentNoCameraPreview() {
+    FieldJournalTheme {
+        NewEntryContent(
+            photoPath = null,
+            note = "",
+            locationDenied = false,
+            cameraAvailable = false,
             onNoteChanged = {},
             onTakePhoto = {},
             onSave = {},
