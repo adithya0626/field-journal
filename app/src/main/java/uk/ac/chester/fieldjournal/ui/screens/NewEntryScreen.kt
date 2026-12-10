@@ -59,6 +59,7 @@ fun NewEntryScreen(
     var photoPath by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingPhotoPath by rememberSaveable { mutableStateOf<String?>(null) }
     var note by rememberSaveable { mutableStateOf("") }
+    var locationDenied by rememberSaveable { mutableStateOf(false) }
 
     val takePicture = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicture()
@@ -82,11 +83,12 @@ fun NewEntryScreen(
 
     BackHandler(onBack = discard)
 
-    RequestLocationPermission(onResult = {})
+    RequestLocationPermission(onResult = { granted -> locationDenied = !granted })
 
     NewEntryContent(
         photoPath = photoPath,
         note = note,
+        locationDenied = locationDenied,
         onNoteChanged = { note = it },
         onTakePhoto = {
             val file = photoStore.createPhotoFile()
@@ -104,6 +106,7 @@ fun NewEntryScreen(
 fun NewEntryContent(
     photoPath: String?,
     note: String,
+    locationDenied: Boolean,
     onNoteChanged: (String) -> Unit,
     onTakePhoto: () -> Unit,
     onSave: () -> Unit,
@@ -173,6 +176,13 @@ fun NewEntryContent(
                 minLines = 3,
                 modifier = Modifier.fillMaxWidth()
             )
+            if (locationDenied) {
+                Text(
+                    text = "Location is not allowed, so this entry will be saved without a location.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             Button(
                 onClick = onSave,
                 enabled = photoPath != null,
@@ -191,6 +201,7 @@ fun NewEntryContentPreview() {
         NewEntryContent(
             photoPath = null,
             note = "",
+            locationDenied = false,
             onNoteChanged = {},
             onTakePhoto = {},
             onSave = {},
@@ -206,6 +217,23 @@ fun NewEntryContentWithPhotoPreview() {
         NewEntryContent(
             photoPath = "",
             note = "Morning walk by the canal",
+            locationDenied = false,
+            onNoteChanged = {},
+            onTakePhoto = {},
+            onSave = {},
+            onCancel = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun NewEntryContentLocationDeniedPreview() {
+    FieldJournalTheme {
+        NewEntryContent(
+            photoPath = null,
+            note = "",
+            locationDenied = true,
             onNoteChanged = {},
             onTakePhoto = {},
             onSave = {},
