@@ -1,6 +1,8 @@
 package uk.ac.chester.fieldjournal.ui.screens
 
+import android.content.Context
 import androidx.activity.compose.LocalActivity
+import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
@@ -31,6 +33,12 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import uk.ac.chester.fieldjournal.ui.theme.FieldJournalTheme
 
+private const val ALLOWED_AUTHENTICATORS = BIOMETRIC_WEAK or DEVICE_CREDENTIAL
+
+fun deviceHasScreenLock(context: Context): Boolean =
+    BiometricManager.from(context).canAuthenticate(ALLOWED_AUTHENTICATORS) ==
+        BiometricManager.BIOMETRIC_SUCCESS
+
 @Composable
 fun LockScreen(
     onUnlocked: () -> Unit,
@@ -38,6 +46,7 @@ fun LockScreen(
 ) {
     val activity = LocalActivity.current as FragmentActivity
     var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
+    var promptShown by rememberSaveable { mutableStateOf(false) }
 
     val prompt = remember {
         BiometricPrompt(
@@ -61,7 +70,7 @@ fun LockScreen(
         BiometricPrompt.PromptInfo.Builder()
             .setTitle("Unlock Field Journal")
             .setSubtitle("Use your fingerprint or screen lock")
-            .setAllowedAuthenticators(BIOMETRIC_WEAK or DEVICE_CREDENTIAL)
+            .setAllowedAuthenticators(ALLOWED_AUTHENTICATORS)
             .build()
     }
 
@@ -71,7 +80,10 @@ fun LockScreen(
     }
 
     LaunchedEffect(Unit) {
-        unlock()
+        if (!promptShown) {
+            promptShown = true
+            unlock()
+        }
     }
 
     LockContent(
