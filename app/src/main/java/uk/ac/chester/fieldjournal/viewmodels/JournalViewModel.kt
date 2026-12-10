@@ -9,10 +9,12 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import uk.ac.chester.fieldjournal.data.JournalDatabase
 import uk.ac.chester.fieldjournal.data.JournalEntry
+import uk.ac.chester.fieldjournal.data.LocationProvider
 
 class JournalViewModel(application: Application) : AndroidViewModel(application) {
 
     private val journalDao = JournalDatabase.getInstance(application).journalDao()
+    private val locationProvider = LocationProvider(application)
 
     val entries: StateFlow<List<JournalEntry>> = journalDao.getAll()
         .stateIn(
@@ -22,12 +24,16 @@ class JournalViewModel(application: Application) : AndroidViewModel(application)
         )
 
     fun addEntry(photoPath: String, note: String) {
+        val createdAt = System.currentTimeMillis()
         viewModelScope.launch {
+            val location = locationProvider.currentLocation()
             journalDao.insert(
                 JournalEntry(
                     photoPath = photoPath,
                     note = note,
-                    createdAt = System.currentTimeMillis()
+                    createdAt = createdAt,
+                    latitude = location?.latitude,
+                    longitude = location?.longitude
                 )
             )
         }

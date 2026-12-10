@@ -43,6 +43,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import uk.ac.chester.fieldjournal.data.PhotoStore
+import uk.ac.chester.fieldjournal.ui.components.RequestLocationPermission
 import uk.ac.chester.fieldjournal.ui.theme.FieldJournalTheme
 import java.io.File
 
@@ -80,6 +81,8 @@ fun NewEntryScreen(
     }
 
     BackHandler(onBack = discard)
+
+    RequestLocationPermission(onResult = {})
 
     NewEntryContent(
         photoPath = photoPath,
