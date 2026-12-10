@@ -10,12 +10,14 @@ import kotlinx.coroutines.launch
 import uk.ac.chester.fieldjournal.data.JournalDatabase
 import uk.ac.chester.fieldjournal.data.JournalEntry
 import uk.ac.chester.fieldjournal.data.LocationProvider
+import uk.ac.chester.fieldjournal.data.PhotoStore
 import uk.ac.chester.fieldjournal.data.WeatherService
 
 class JournalViewModel(application: Application) : AndroidViewModel(application) {
 
     private val journalDao = JournalDatabase.getInstance(application).journalDao()
     private val locationProvider = LocationProvider(application)
+    private val photoStore = PhotoStore(application)
     private val weatherService = WeatherService()
 
     val entries: StateFlow<List<JournalEntry>> = journalDao.getAll()
@@ -43,6 +45,13 @@ class JournalViewModel(application: Application) : AndroidViewModel(application)
                     weatherCode = weather?.weatherCode
                 )
             )
+        }
+    }
+
+    fun deleteEntry(entry: JournalEntry) {
+        viewModelScope.launch {
+            journalDao.delete(entry)
+            photoStore.delete(entry.photoPath)
         }
     }
 }
